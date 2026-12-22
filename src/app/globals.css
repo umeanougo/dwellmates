@@ -959,3 +959,88 @@ summary {
     aspect-ratio: 1;
   }
 }
+.dot {
+  position: absolute;
+  top: 20%;
+  right: -7px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #da6f4a;
+}
+.toast {
+  position: fixed;
+  bottom: 85px;
+  background: var(--dark);
+  color: white;
+  padding: 14px 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: 90vw;
+  border-radius: 14px;
+  z-index: 10;
+}
+.connection,
+.chat {
+  padding: 20px;
+  border-radius: 17px;
+  border: 1px solid var(--line);
+  background: white;
+}
+.connection small {
+  font-size: 13px;
+  color: var(--green);
+}
+.chat h3 {
+  margin-right: auto;
+}
+.history {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  height: 42vh;
+  overflow-y: auto;
+  background: #f8f8f3;
+  border-radius: 15px;
+  padding: 17px;
+}
+.bubble {
+  background: white;
+  border-radius: 16px 16px 16px 0;
+  align-self: flex-start;
+  padding: 11px 15px;
+  max-width: 83%;
+  white-space: pre-wrap;
+}
+.outgoing {
+  align-self: flex-end;
+  border-radius: 16px 16px 0 16px;
+  background: var(--green);
+  color: white;
+}
+.bubble small {
+  opacity: 0.8;
+  font-size: 11px;
+}
+.compose {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.compose input:not([type="checkbox"]) {
+  margin-top: 0;
+}
+.danger {
+  background: #993c32;
+}
+@media (max-width: 900px) {
+  .dot {
+    right: 25%;
+    top: 9px;
+  }
+  .connection,
+  .chat {
+    padding: 12px;
+  }
+}

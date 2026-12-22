@@ -1,10 +1,11 @@
+import { initialSocial, type Social } from "./social";
 import { DatabaseSync } from "node:sqlite";
 import { mkdirSync } from "node:fs";
 import { fixtures } from "./fixtures";
 import { emitter } from "../events";
 import type { Person } from "@/modules/profiles";
 import type { Property } from "@/modules/properties";
-export type State = {
+export type State = Social & {
   people: Person[];
   homes: Property[];
   saved: Record<string, string[]>;
@@ -33,6 +34,7 @@ export function open(file: string) {
     if (!db.prepare("select 1 from workspace").get()) {
       const state: State = {
         ...fixtures(Date.now()),
+        ...initialSocial(),
         saved: { p19: ["h1", "p1"] },
       };
       db.prepare("insert into workspace values(1,?)").run(
@@ -56,9 +58,10 @@ export function database() {
   return cache;
 }
 export function read(db: DatabaseSync): State {
-  return JSON.parse(
+  const state = JSON.parse(
     String(db.prepare("select data from workspace where id=1").get()!.data),
   );
+  return state.links ? state : { ...state, ...initialSocial() };
 }
 export function save(db: DatabaseSync, state: State) {
   db.prepare("update workspace set data=? where id=1").run(

@@ -1,6 +1,14 @@
 import { randomUUID } from "node:crypto";
 import type { DatabaseSync } from "node:sqlite";
 export const sources = {
+  ConnectionRequested: "connections",
+  ConnectionAccepted: "connections",
+  ConnectionDeclined: "connections",
+  ConnectionCancelled: "connections",
+  ConnectionRemoved: "connections",
+  MessageSent: "messaging",
+  UserBlocked: "moderation",
+  UserReported: "moderation",
   UserRegistered: "authentication",
   ProfileCreated: "profiles",
   ProfileUpdated: "profiles",

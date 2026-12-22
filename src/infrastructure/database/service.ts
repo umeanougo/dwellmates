@@ -1,3 +1,6 @@
+import { blocked } from "@/modules/moderation";
+import { active } from "@/modules/connections";
+import { inbox, socialize } from "./social";
 import type { DatabaseSync } from "node:sqlite";
 import { randomUUID } from "node:crypto";
 import { z } from "zod";
@@ -14,7 +17,12 @@ export function view(state: State, id?: string): View {
   const me = state.people.find((p) => p.id === id);
   const items: Item[] = [];
   state.homes.forEach((h) => {
-    if (h.owner === id || h.status !== "Published") return;
+    if (
+      (id && blocked(state.moderation, id, h.owner)) ||
+      h.owner === id ||
+      h.status !== "Published"
+    )
+      return;
     const fit = me ? suit(me, h) : undefined;
     if (
       fit &&
@@ -25,12 +33,14 @@ export function view(state: State, id?: string): View {
     const item = projectHome(h);
     items.push({
       ...item,
+      link: id ? active(state.links, id, h.owner)?.id : undefined,
       description: me ? h.description : "",
       fit: fit?.eligible ? explain(fit) : undefined,
     });
   });
   state.people.forEach((p) => {
     if (
+      (id && blocked(state.moderation, id, p.id)) ||
       !p.adult ||
       p.id === id ||
       !p.intents.some((i) => ["host", "team", "room"].includes(i))
@@ -39,9 +49,14 @@ export function view(state: State, id?: string): View {
     if (!me && !/^p\d+$/.test(p.id)) return;
     const fit = me ? match(me, p) : undefined;
     if (fit && !fit.eligible) return;
-    items.push({ ...publicPerson(p), fit: fit ? explain(fit) : undefined });
+    items.push({
+      ...publicPerson(p),
+      link: id ? active(state.links, id, p.id)?.id : undefined,
+      fit: fit ? explain(fit) : undefined,
+    });
   });
   return {
+    threads: id ? inbox(state, id) : [],
     logged: !!id,
     me,
     admin: id === "developer",
@@ -122,7 +137,10 @@ export function command(db: DatabaseSync, token: string, input: unknown) {
             ? saved.filter((k) => k !== id)
             : saved.concat(id);
           emit(was ? "ItemUnsaved" : "ItemSaved", id);
-        } else requireThat(false);
+        } else {
+          requireThat(id);
+          socialize(state, uid, op, id, data, view(state, uid).items, emit);
+        }
       }
       save(db, state);
     }

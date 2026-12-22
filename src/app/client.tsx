@@ -12,6 +12,7 @@ import {
   ArrowLeftRight,
   LoaderCircle,
 } from "lucide-react";
+import { Community, Safety } from "@/modules/connections/community";
 import { Discover, Detail } from "@/shared/components/discover";
 import { Modal } from "@/shared/components/controls";
 import type { Item, View } from "@/shared/contracts";
@@ -27,6 +28,8 @@ const nav = [
   ["My listings", House],
 ] as const;
 export default function Client() {
+  const [chatId, setChat] = useState(""),
+    [notice, notify] = useState("");
   const [home, setHome] = useState<Property>();
   const [v, update] = useState<View>(),
     [page, go] = useState("Discover"),
@@ -63,9 +66,19 @@ export default function Client() {
       if (!r.ok) throw new Error(next.error);
       update(next);
       if (op !== "save") close();
+      if (["request", "block", "report"].includes(op))
+        notify(
+          op === "request"
+            ? "Connection requested. Check Matches for updates."
+            : op === "block"
+              ? "Blocked. Communication has ended."
+              : "Report saved for local review.",
+        );
+      if (["remove", "block", "persona", "logout"].includes(op)) setChat("");
       if (["persona", "logout", "login", "register"].includes(op))
         go("Discover");
       if (next.logged && !next.me) show("Profile");
+      return true;
     } catch (e) {
       warn(e instanceof Error ? e.message : "Please retry.");
     } finally {
@@ -85,6 +98,42 @@ export default function Client() {
       .catch(() => warn("Could not load. Please refresh."));
   }, []);
   const me = v?.me;
+  useEffect(() => {
+    if (!me?.id || busy || panel) return;
+    const abort = new AbortController();
+    const timer = setInterval(async () => {
+      if (document.hidden) return;
+      try {
+        const r = await fetch("/api/state", {
+          signal: abort.signal,
+          cache: "no-store",
+        });
+        if (!r.ok) return;
+        const data = await r.json();
+        if (abort.signal.aborted) return;
+        if (data.me?.id !== me.id) {
+          location.reload();
+          return;
+        }
+        update(data);
+      } catch {
+        /* The next visible interval retries automatically. */
+      }
+    }, 4000);
+    return () => {
+      clearInterval(timer);
+      abort.abort();
+    };
+  }, [me?.id, busy, panel]);
+  useEffect(() => {
+    if (!notice) return;
+    const timer = setTimeout(() => notify(""), 4000);
+    return () => clearTimeout(timer);
+  }, [notice]);
+  function openChat(id: string) {
+    navigate("Messages");
+    setChat(id);
+  }
   function guard(fn: () => void) {
     if (!me) {
       show(v?.logged ? "Profile" : "Try demo");
@@ -94,6 +143,7 @@ export default function Client() {
   }
   function navigate(name: string) {
     close();
+    setChat("");
     go(name);
     window.scrollTo(0, 0);
   }
@@ -119,6 +169,11 @@ export default function Client() {
               >
                 <Icon />
                 {name}
+                {v?.threads.some((t) =>
+                  name === "Messages"
+                    ? t.unread
+                    : name === "Matches" && t.incoming && !t.accepted,
+                ) && <i className="dot" />}
               </button>
             ))}
           </nav>
@@ -143,6 +198,11 @@ export default function Client() {
           </div>
         </div>
       </header>
+      {notice && (
+        <div className="toast" role="status">
+          {notice}
+        </div>
+      )}
       {error && !panel && (
         <p role="alert">
           {error} <button onClick={() => act("")}>Refresh</button>
@@ -176,9 +236,14 @@ export default function Client() {
               change={(h) => act("property", h.id, h)}
             />
           ) : (
-            <div className="wrap section">
-              <h2>{page}</h2>
-            </div>
+            <Community
+              threads={v.threads}
+              messages={page === "Messages"}
+              chatId={chatId}
+              open={openChat}
+              act={act}
+              busy={busy}
+            />
           )}
         </main>
       )}
@@ -214,8 +279,32 @@ export default function Client() {
             )}
             {panel === "Detail" && selected && (
               <Detail item={selected}>
+                {me &&
+                  (selected.link ? (
+                    <button
+                      className="btn"
+                      onClick={() =>
+                        v?.threads.find((t) => t.id === selected.link)?.accepted
+                          ? openChat(selected.link!)
+                          : navigate("Matches")
+                      }
+                    >
+                      View connection
+                    </button>
+                  ) : (
+                    selected.fit && (
+                      <button
+                        className="btn"
+                        disabled={busy}
+                        onClick={() => act("request", selected.id)}
+                      >
+                        Request connection
+                      </button>
+                    )
+                  ))}
+                {me && <Safety id={selected.id} act={act} />}
                 <button
-                  className="btn"
+                  className="btn secondary"
                   onClick={() => guard(() => act("save", selected.id))}
                 >
                   <Heart size={18} />

@@ -95,3 +95,44 @@ test("manage multiple listings, including a new draft and publication", async ({
   await row.getByText("Archive", { exact: true }).click();
   await expect(row).toContainText("Archived");
 });
+
+test("two sessions connect, exchange messages, deny outsiders and block", async ({
+  page,
+  browser,
+}) => {
+  await persona(page, "Alex");
+  await button(page, "Roommates").click();
+  await page.locator(".cardOpen").filter({ hasText: "Maya" }).click();
+  await button(page, "Request connection").click();
+  await expect(page.locator(".toast")).toContainText("requested");
+  const maya = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  await persona(maya, "Maya");
+  await button(maya, "Matches").click();
+  await button(maya, "Accept").click();
+  await button(maya, "Message").click();
+  await maya
+    .getByLabel("Message", { exact: true })
+    .fill("Would Saturday work?");
+  await button(maya, "Send message").click();
+  await expect(maya.locator(".bubble")).toHaveCount(1);
+  await button(page, "Messages").click();
+  const row = page.locator(".connection").filter({ hasText: "Maya" });
+  await row.getByText("Message", { exact: true }).click();
+  await expect(page.locator(".history")).toContainText("Would Saturday work?");
+  await page.getByLabel("Message", { exact: true }).fill("Yes, around noon.");
+  await button(page, "Send message").click();
+  await expect(maya.locator(".history")).toContainText("Yes, around noon.");
+  const state = await (await page.request.get("/api/state")).json();
+  const id = state.threads.find((t: { name: string }) => t.name === "Maya").id;
+  const endpoint = "/api/conversations/" + id;
+  expect((await page.request.get(endpoint)).status()).toBe(200);
+  const other = await browser.newPage();
+  await persona(other, "Jordan");
+  expect((await other.request.get(endpoint)).status()).toBe(403);
+  await button(maya, "Block").click();
+  await button(maya, "Confirm block").click();
+  await expect(maya.locator(".toast")).toContainText("Blocked");
+  expect((await page.request.get(endpoint)).status()).toBe(403);
+  await maya.close();
+  await other.close();
+});

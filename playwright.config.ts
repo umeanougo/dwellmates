@@ -6,6 +6,7 @@ export default defineConfig({
   timeout: 45000,
   expect: { timeout: 10000 },
   use: {
+    actionTimeout: 10000,
     baseURL,
     channel: process.env.CI ? undefined : "chrome",
     trace: "retain-on-failure",
