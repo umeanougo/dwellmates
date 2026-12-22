@@ -91,15 +91,13 @@ export function fixtures(now: number) {
     },
   }));
   people.push(
-    ...personas
-      .slice(2)
-      .map(({ id, name }) => ({
-        ...blank,
-        id,
-        name,
-        created: now,
-        intents: ["list"] as Person["intents"],
-      })),
+    ...personas.slice(2).map(({ id, name }) => ({
+      ...blank,
+      id,
+      name,
+      created: now,
+      intents: ["list"] as Person["intents"],
+    })),
   );
   const titles = [
     "Sunlit room by the lake",
