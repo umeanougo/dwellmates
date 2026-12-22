@@ -1044,3 +1044,41 @@ summary {
     padding: 12px;
   }
 }
+.flow {
+  padding: 22px;
+  display: grid;
+  grid-template-columns: 2fr auto 1fr auto 1fr;
+  gap: 24px;
+  align-items: center;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+}
+.flow > div:not(.chips) {
+  font-weight: 700;
+  color: var(--green);
+  display: grid;
+  gap: 6px;
+}
+.ops table {
+  font-size: 13px;
+  text-align: left;
+  width: 100%;
+  white-space: nowrap;
+}
+.ops th,
+.ops td {
+  padding: 12px;
+  border-bottom: 1px solid var(--line);
+}
+.ops th {
+  background: var(--pale);
+}
+@media (max-width: 720px) {
+  .flow {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  .flow > svg {
+    transform: rotate(90deg);
+  }
+}

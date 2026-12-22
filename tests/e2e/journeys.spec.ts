@@ -122,6 +122,7 @@ test("two sessions connect, exchange messages, deny outsiders and block", async 
   await page.getByLabel("Message", { exact: true }).fill("Yes, around noon.");
   await button(page, "Send message").click();
   await expect(maya.locator(".history")).toContainText("Yes, around noon.");
+  await page.screenshot({ path: "test-results/chat.png" });
   const state = await (await page.request.get("/api/state")).json();
   const id = state.threads.find((t: { name: string }) => t.name === "Maya").id;
   const endpoint = "/api/conversations/" + id;
@@ -135,4 +136,72 @@ test("two sessions connect, exchange messages, deny outsiders and block", async 
   expect((await page.request.get(endpoint)).status()).toBe(403);
   await maya.close();
   await other.close();
+});
+test("developer page and API require an authorized local session", async ({
+  page,
+}) => {
+  await persona(page, "Alex");
+  expect((await page.request.get("/api/developer")).status()).toBe(403);
+  expect((await page.request.get("/developer")).status()).toBe(403);
+  await button(page, "Profile").click();
+  await button(page, "Switch demo profile").click();
+  await page.getByRole("dialog").getByText("Dev", { exact: true }).click();
+  await expect(page.locator(".account")).toContainText("Dev");
+  await button(page, "Profile").click();
+  await page.getByRole("link", { name: "Developer dashboard" }).click();
+  await expect(
+    page.getByRole("heading", { name: "Developer dashboard" }),
+  ).toBeVisible();
+  await button(page, "Process batch & retry").click();
+  await page.screenshot({ path: "test-results/dashboard.png" });
+  await page.getByLabel("Filter events").fill("PropertyPublished");
+  await expect(page.locator("tbody tr").first()).toContainText(
+    "PropertyPublished",
+  );
+  await expect(page.locator("body")).not.toContainText("Would Saturday work?");
+});
+test("upload validation, photo privacy, invalid origins and anonymous operations", async ({
+  page,
+  browser,
+  baseURL,
+}) => {
+  const origin = { Origin: baseURL! };
+  const anonymous = await browser.newPage();
+  expect(
+    (
+      await anonymous.request.post("/api/state", {
+        headers: origin,
+        data: { op: "save", id: "h0" },
+      })
+    ).status(),
+  ).toBe(401);
+  expect(
+    (
+      await anonymous.request.post("/api/state", {
+        headers: { Origin: "https://other.invalid" },
+        data: { op: "persona", id: "developer" },
+      })
+    ).status(),
+  ).toBe(403);
+  await persona(page, "Jordan");
+  expect(
+    (
+      await page.request.post("/api/photos", {
+        headers: origin,
+        data: Buffer.from("invalid"),
+      })
+    ).status(),
+  ).toBe(400);
+  const image = await page.request.get("/images/home0.webp");
+  const valid = await page.request.post("/api/photos", {
+    headers: origin,
+    data: await image.body(),
+  });
+  expect(valid.status()).toBe(200);
+  const photo = (await valid.json()).url;
+  expect((await anonymous.request.get(photo)).status()).toBe(403);
+  expect((await page.request.get(photo)).headers()["content-type"]).toBe(
+    "image/webp",
+  );
+  await anonymous.close();
 });
