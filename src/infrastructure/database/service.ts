@@ -6,7 +6,7 @@ import { randomUUID } from "node:crypto";
 import { z } from "zod";
 import { transact, read, save, type State } from ".";
 import { emitter } from "../events";
-import { personas } from "./fixtures";
+import { fixtures, personas } from "./fixtures";
 import { authenticate, current, rotate } from "@/modules/authentication";
 import { profileSchema, publicPerson } from "@/modules/profiles";
 import { projectHome } from "@/modules/properties";
@@ -16,6 +16,10 @@ import { requireThat, type View, type Item } from "@/shared/contracts";
 export function view(state: State, id?: string): View {
   const me = state.people.find((p) => p.id === id);
   const items: Item[] = [];
+  // Guest prose and portraits come only from immutable fictional fixtures.
+  const samples = me
+    ? undefined
+    : fixtures(state.people.find((p) => p.id === "p0")?.created ?? Date.now());
   state.homes.forEach((h) => {
     if (
       (id && blocked(state.moderation, id, h.owner)) ||
@@ -31,6 +35,13 @@ export function view(state: State, id?: string): View {
     )
       return;
     const item = projectHome(h);
+    if (!me) {
+      const demo = samples?.homes.find((sample) => sample.id === h.id);
+      if (!demo || demo.title !== h.title)
+        item.title = h.offer + " · " + h.type;
+      item.access = "";
+      item.photos = item.photos.filter((url) => url.startsWith("/images/"));
+    }
     items.push({
       ...item,
       link: id ? active(state.links, id, h.owner)?.id : undefined,
@@ -46,7 +57,11 @@ export function view(state: State, id?: string): View {
       !p.intents.some((i) => ["host", "team", "room"].includes(i))
     )
       return;
-    if (!me && !/^p\d+$/.test(p.id)) return;
+    if (!me) {
+      const sample = samples?.people.find((x) => x.id === p.id);
+      if (sample) items.push(publicPerson(sample));
+      return;
+    }
     const fit = me ? match(me, p) : undefined;
     if (fit && !fit.eligible) return;
     items.push({

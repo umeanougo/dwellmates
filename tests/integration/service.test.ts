@@ -70,3 +70,40 @@ it("PRIVACY-001 public projections omit contact, sensitive traits and private fi
     /"(email|gender|age|hard|accepts|wants|password|owner|fit)":/,
   );
 });
+
+it("guest cards never contain edits to mock personas, uploaded images or author prose", () => {
+  const state = read(db);
+  state.people[0].name = "Private alias";
+  state.people[0].bio = "Private text";
+  state.homes[0].access = "Private detail";
+  state.homes[0].title = "Private title";
+  state.homes[0].photos = ["/api/photos/" + crypto.randomUUID() + ".webp"];
+  const guest = JSON.stringify(view(state));
+  expect(guest).not.toMatch(/Private (alias|text|detail|title)|api\/photos/);
+  expect(guest).toContain("Maya");
+});
+it("registration and profile updates reject missing adult eligibility", () => {
+  expect(() =>
+    command(db, "", {
+      op: "register",
+      data: { email: "test@example.invalid", password: crypto.randomUUID() },
+    }),
+  ).toThrow();
+  expect(() =>
+    command(db, as("p0"), {
+      op: "profile",
+      data: { ...read(db).people[0], adult: false },
+    }),
+  ).toThrow();
+});
+it("combined onboarding and listing creation roll back as one unit", () => {
+  const before = read(db).people[0];
+  expect(() =>
+    command(db, as("p0"), {
+      op: "profile",
+      data: { ...before, name: "Changed" },
+      listing: { rent: 0 },
+    }),
+  ).toThrow();
+  expect(read(db).people[0]).toEqual(before);
+});

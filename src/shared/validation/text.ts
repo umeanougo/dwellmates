@@ -13,6 +13,8 @@ export const publicText = (n: number) =>
     );
 export const photo = z
   .string()
-  .regex(/^\/(images\/(home|person)\d{1,2}|api\/photos\/[a-f0-9-]{36})\.webp$/);
+  .regex(
+    /^\/(images\/(home([0-9]|1[0-5])|person([0-9]|1[0-9]))|api\/photos\/[a-f0-9-]{36})\.webp$/,
+  );
 export const areaSchema = (ids: string[]) =>
   z.string().refine((v) => ids.includes(v), "Choose a GTA location.");

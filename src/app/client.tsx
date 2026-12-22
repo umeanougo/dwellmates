@@ -66,6 +66,8 @@ export default function Client() {
       if (!r.ok) throw new Error(next.error);
       update(next);
       if (op !== "save") close();
+      if (op === "profile") notify("Profile saved. Recommendations updated.");
+      if (op === "property") notify("Listing saved.");
       if (["request", "block", "report"].includes(op))
         notify(
           op === "request"
@@ -111,7 +113,7 @@ export default function Client() {
         if (!r.ok) return;
         const data = await r.json();
         if (abort.signal.aborted) return;
-        if (data.me?.id !== me.id) {
+        if (data.me?.id !== me?.id) {
           location.reload();
           return;
         }
@@ -185,7 +187,10 @@ export default function Client() {
                 ) : (
                   <UserRound />
                 )}
-                {me?.name || "Profile"} <ChevronDown size={16} />
+                <span className="truncate max-w-24">
+                  {me?.name || "Profile"}
+                </span>{" "}
+                <ChevronDown size={16} />
               </button>
             ) : (
               <>

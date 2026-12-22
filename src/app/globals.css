@@ -742,7 +742,7 @@ legend {
     width: 91%;
   }
   .hero {
-    background-size: 95% auto;
+    background-size: min(95%, 470px) auto;
     background-position: right -34px bottom;
   }
   .hero .wrap {
@@ -882,7 +882,7 @@ legend {
     margin-right: 10px;
   }
   .hero {
-    background-size: 100% auto;
+    background-size: min(100%, 445px) auto;
     background-position: right -20px bottom;
   }
 }

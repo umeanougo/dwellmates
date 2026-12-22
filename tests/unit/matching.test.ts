@@ -55,3 +55,29 @@ it("LOCATION-001 hierarchical search", () =>
   expect(contains("toronto", "mimico")).toBe(true));
 it("LOCATION-002 independent districts", () =>
   expect(contains("etobicoke", "scarborough")).toBe(false));
+it("sparse answers produce no percentage", () => {
+  const sparse = {
+    ...a,
+    hard: [],
+    lease: "Flexible" as const,
+    accepts: null,
+    move: "",
+    wants: {},
+  };
+  expect(match(sparse, { ...sparse, id: "second" }).score).toBeNull();
+});
+it("whole-unit affordability and occupancy never imply a split", () => {
+  expect(
+    suit({ ...a, unitMax: 1500 }, { ...homes[1], spaces: 4 }).eligible,
+  ).toBe(false);
+});
+it("a pet-free lifestyle alone does not veto a dog owner", () => {
+  expect(
+    match({ ...a, pet: "None", accepts: null }, { ...b, pet: "Dog" }).eligible,
+  ).toBe(true);
+});
+it("incompatible intents are rejected even at a perfect score", () => {
+  expect(
+    match({ ...a, intents: ["host"] }, { ...b, intents: ["host"] }).eligible,
+  ).toBe(false);
+});
