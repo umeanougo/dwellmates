@@ -1,8 +1,12 @@
-export default function Home() {
-  return (
-    <main className="m-16">
-      <h1 className="text-4xl font-bold">Dwellmates</h1>Find your place. Find
-      your people.
-    </main>
+import { enabled } from "@/infrastructure/http";
+import Client from "./client";
+export default function Page() {
+  return enabled() ? (
+    <Client />
+  ) : (
+    <div className="empty">
+      <h1>Dwellmates</h1>Local preview disabled. See the development setup in
+      README.
+    </div>
   );
 }
