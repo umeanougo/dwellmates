@@ -16,6 +16,9 @@ import { Discover, Detail } from "@/shared/components/discover";
 import { Modal } from "@/shared/components/controls";
 import type { Item, View } from "@/shared/contracts";
 import { personas } from "@/infrastructure/database/fixtures";
+import { ProfileEditor } from "@/modules/profiles/editor";
+import { Listings, Editor } from "@/modules/properties/editor";
+import type { Property } from "@/modules/properties";
 const nav = [
   ["Discover", Compass],
   ["Matches", Users],
@@ -24,6 +27,7 @@ const nav = [
   ["My listings", House],
 ] as const;
 export default function Client() {
+  const [home, setHome] = useState<Property>();
   const [v, update] = useState<View>(),
     [page, go] = useState("Discover"),
     [panel, show] = useState(""),
@@ -162,6 +166,15 @@ export default function Client() {
               }}
               save={(i) => guard(() => act("save", i.id))}
             />
+          ) : page === "My listings" ? (
+            <Listings
+              homes={v.mine}
+              edit={(p) => {
+                setHome(p);
+                show(p ? "Edit listing" : "Add listing");
+              }}
+              change={(h) => act("property", h.id, h)}
+            />
           ) : (
             <div className="wrap section">
               <h2>{page}</h2>
@@ -185,6 +198,20 @@ export default function Client() {
           close={close}
         >
           <div className="stack">
+            {panel === "Profile" && (
+              <ProfileEditor
+                initial={me}
+                busy={busy}
+                save={(p, h) => act("profile", undefined, p, h)}
+              />
+            )}
+            {["Edit listing", "Add listing"].includes(panel) && (
+              <Editor
+                home={home}
+                busy={busy}
+                save={(p) => act("property", home?.id, p)}
+              />
+            )}
             {panel === "Detail" && selected && (
               <Detail item={selected}>
                 <button

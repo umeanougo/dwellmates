@@ -39,13 +39,14 @@ function evaluate(a: Person, b: Person | Property, w: typeof weights) {
     yes: string,
     no: string,
     missing: string = k,
+    credit = 1,
   ) {
     total += weight;
     if (value === undefined) result.missing.push(missing);
     else {
       known++;
       if (value) {
-        points += weight;
+        points += weight * credit;
         result.reasons.push(yes);
       } else result.differences.push(no);
     }
@@ -78,14 +79,15 @@ function evaluate(a: Person, b: Person | Property, w: typeof weights) {
     "Different locations",
   );
   const date = home ? b.available : b.move;
+  const gap = Math.abs(Date.parse(date) - Date.parse(a.move)) / 86400000;
   check(
     "timing",
     w.timing,
-    a.move && date
-      ? Math.abs(Date.parse(date) - Date.parse(a.move)) <= 31 * 86400000
-      : undefined,
-    "Move-in dates within 31 days",
+    a.move && date ? gap <= 31 : undefined,
+    gap === 0 ? "Same move-in date" : "Move-in dates " + gap + " days apart",
     "Move-in dates over a month apart",
+    "Move-in date",
+    1 - gap / 62,
   );
   if (
     a.accepts !== null ||

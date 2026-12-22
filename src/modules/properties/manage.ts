@@ -17,17 +17,16 @@ export function upsert(
     owner,
     created: before?.created ?? Date.now(),
   };
+  const previous = before?.status;
   if (before) Object.assign(before, home);
   else homes.unshift(home);
   return {
     home,
     type:
-      home.status === "Published" && before === undefined
+      home.status === "Published" && previous !== "Published"
         ? "PropertyPublished"
-        : home.status === "Published"
-          ? "PropertyPublished"
-          : home.status === "Draft"
-            ? "PropertyUpdated"
-            : "PropertyUnavailable",
+        : home.status !== "Published" && previous === "Published"
+          ? "PropertyUnavailable"
+          : "PropertyUpdated",
   } as const;
 }

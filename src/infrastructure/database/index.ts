@@ -49,7 +49,7 @@ export function database() {
     mkdirSync(".local", { recursive: true, mode: 0o700 });
     cache = open(
       process.env.DWELL_TEST === "1"
-        ? ".local/test.sqlite"
+        ? ".local/test-" + process.env.DWELL_RUN + ".sqlite"
         : ".local/dwell.sqlite",
     );
   }

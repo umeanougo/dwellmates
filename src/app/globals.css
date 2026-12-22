@@ -913,3 +913,49 @@ legend {
     font-size: 37px;
   }
 }
+.narrow {
+  max-width: 850px;
+}
+.row[aria-pressed="true"] {
+  background: var(--pale);
+  border-color: var(--green);
+}
+progress {
+  accent-color: var(--green);
+  height: 7px;
+  width: 100%;
+  display: block;
+  margin: 9px 0 18px;
+}
+summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--green);
+  margin-bottom: 10px;
+}
+.listing {
+  display: flex;
+  gap: 20px;
+  align-items: center;
+  border-bottom: 1px solid var(--line);
+  padding: 16px 0;
+}
+.listing > img {
+  width: 140px;
+  border-radius: 14px;
+  aspect-ratio: 1.25;
+  object-fit: cover;
+}
+.listing .subtle {
+  margin: 6px 0 11px;
+}
+@media (max-width: 590px) {
+  .listing {
+    align-items: start;
+    gap: 12px;
+  }
+  .listing > img {
+    width: 64px;
+    aspect-ratio: 1;
+  }
+}
