@@ -15,3 +15,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
 
 <!-- END:nextjs-agent-upgrade -->
+
+# Dwellmates contributor rules
+
+Keep authentication and authorization on the server. Demo identity switching is only for local development. Never publish credentials, runtime databases, personal information or private conversation content. Preserve independent housing intentions and test eligibility in both directions. Keep protected characteristics out of matching. Read docs/status.md before changes and update it with verified results. Follow CONTRIBUTING.md. Do not deploy or connect paid services without product-owner approval.
