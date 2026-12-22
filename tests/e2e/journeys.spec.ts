@@ -21,6 +21,8 @@ test("UI-001 desktop and mobile discovery, filters, savings and explanations", a
   await page.getByRole("button", { name: /Show .* results/ }).click();
   await expect(page.locator(".card")).toHaveCount(4);
   await button(page, "Reset filters").click();
+  await page.setViewportSize({ width: 320, height: 700 });
+  await expect(page.locator("body")).toHaveJSProperty("scrollWidth", 320);
   await page.setViewportSize({ width: 390, height: 844 });
   await expect(page.locator("body")).toHaveJSProperty("scrollWidth", 390);
   await button(page, "Save Maya").click();

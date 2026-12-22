@@ -2,7 +2,7 @@
 
 ## v1.1 community preview • 2026-12-22
 
-[Issue 3](https://github.com/umeanougo/dwellmates/issues/3) extends the local demo. The linked pull request and GitHub Releases are authoritative for hosted checks, merge and tag status. This increment groups some planned v1.2–v1.4 work without claiming separate completed releases.
+[Issue 3](https://github.com/umeanougo/dwellmates/issues/3) extends the local demo. [PR 4](https://github.com/umeanougo/dwellmates/pull/4) and [GitHub Releases](https://github.com/umeanougo/dwellmates/releases) are authoritative for the latest hosted checks, merge and tag status. [The initial CI run](https://github.com/umeanougo/dwellmates/actions/runs/51074206717) passed. A subsequent Chrome check identified and corrected 320px sort control overflow. All 36 guest images loaded across ten viewport widths. This increment groups some planned v1.2–v1.4 work without claiming separate completed releases.
 
 - 89cb97a adds connections, messaging and moderation. A request never grants conversation access by itself. Use two browser sessions and follow the [interview guide](demo-guide.md).
 - 80aef8b adds a restricted page, event processing, redacted failures and idempotent activity records. Try Dev and filter for MessageSent. The module diagram is configuration and actual local counts.
