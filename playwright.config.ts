@@ -8,7 +8,7 @@ export default defineConfig({
   use: {
     actionTimeout: 10000,
     baseURL,
-    channel: process.env.CI ? undefined : "chrome",
+    channel: process.env.DWELL_CHROMIUM === "1" ? undefined : "chrome",
     trace: "retain-on-failure",
   },
   webServer: {
