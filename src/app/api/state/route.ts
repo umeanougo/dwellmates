@@ -1,3 +1,5 @@
+import { after } from "next/server";
+import { processBatch } from "@/infrastructure/events/worker";
 import { NextRequest } from "next/server";
 import { current, cookieName } from "@/modules/authentication";
 import { session, limit, json, error } from "@/infrastructure/http";
@@ -18,6 +20,9 @@ export async function POST(req: NextRequest) {
     limit("mutations", 180);
     if (["register", "login"].includes(body?.op)) limit("login", 15);
     const { cookie, value } = command(db, token, body);
+    after(() => {
+      processBatch(db);
+    });
     const response = json(value);
     if (cookie !== undefined)
       response.cookies.set(cookieName, cookie, {

@@ -10,10 +10,13 @@ export function GET(req: NextRequest) {
       uid = current(db, token),
       url = req.nextUrl.pathname;
     const row = db.prepare("select * from photos where id=?").get(url);
+    const visible = view(read(db), uid);
     requireThat(
       row &&
+        uid &&
         (row.owner === uid ||
-          view(read(db), uid).items.some((i) =>
+          visible.threads.some((t) => t.photo === url) ||
+          visible.items.some((i) =>
             "photos" in i ? i.photos.includes(url) : i.photo === url,
           )),
     );

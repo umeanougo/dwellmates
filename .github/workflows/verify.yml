@@ -24,5 +24,13 @@ jobs:
       - run: npm run lint
       - run: npm test
       - run: npm run build
-      - run: npx playwright install --with-deps chromium
+      - run: npm run test:production
+      - name: Select browser for Playwright
+        run: |
+          if [ -x /opt/google/chrome/chrome ]; then
+            /opt/google/chrome/chrome --version
+          else
+            npx playwright install --with-deps --only-shell chromium
+            echo "DWELL_CHROMIUM=1" >> "$GITHUB_ENV"
+          fi
       - run: npm run e2e

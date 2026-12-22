@@ -742,7 +742,7 @@ legend {
     width: 91%;
   }
   .hero {
-    background-size: 95% auto;
+    background-size: min(95%, 470px) auto;
     background-position: right -34px bottom;
   }
   .hero .wrap {
@@ -882,7 +882,7 @@ legend {
     margin-right: 10px;
   }
   .hero {
-    background-size: 100% auto;
+    background-size: min(100%, 445px) auto;
     background-position: right -20px bottom;
   }
 }
@@ -957,5 +957,158 @@ summary {
   .listing > img {
     width: 64px;
     aspect-ratio: 1;
+  }
+}
+.dot {
+  position: absolute;
+  top: 20%;
+  right: -7px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #da6f4a;
+}
+.toast {
+  position: fixed;
+  bottom: 85px;
+  background: var(--dark);
+  color: white;
+  padding: 14px 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: 90vw;
+  border-radius: 14px;
+  z-index: 10;
+}
+.connection,
+.chat {
+  padding: 20px;
+  border-radius: 17px;
+  border: 1px solid var(--line);
+  background: white;
+}
+.connection small {
+  font-size: 13px;
+  color: var(--green);
+}
+.chat h3 {
+  margin-right: auto;
+}
+.history {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  height: 42vh;
+  overflow-y: auto;
+  background: #f8f8f3;
+  border-radius: 15px;
+  padding: 17px;
+}
+.bubble {
+  background: white;
+  border-radius: 16px 16px 16px 0;
+  align-self: flex-start;
+  padding: 11px 15px;
+  max-width: 83%;
+  white-space: pre-wrap;
+}
+.outgoing {
+  align-self: flex-end;
+  border-radius: 16px 16px 0 16px;
+  background: var(--green);
+  color: white;
+}
+.bubble small {
+  opacity: 0.8;
+  font-size: 11px;
+}
+.compose {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.compose input:not([type="checkbox"]) {
+  margin-top: 0;
+}
+.danger {
+  background: #993c32;
+}
+@media (max-width: 900px) {
+  .dot {
+    right: 25%;
+    top: 9px;
+  }
+  .connection,
+  .chat {
+    padding: 12px;
+  }
+}
+.flow {
+  padding: 22px;
+  display: grid;
+  grid-template-columns: 2fr auto 1fr auto 1fr;
+  gap: 24px;
+  align-items: center;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+}
+.flow > div:not(.chips) {
+  font-weight: 700;
+  color: var(--green);
+  display: grid;
+  gap: 6px;
+}
+.ops table {
+  font-size: 13px;
+  text-align: left;
+  width: 100%;
+  white-space: nowrap;
+}
+.ops th,
+.ops td {
+  padding: 12px;
+  border-bottom: 1px solid var(--line);
+}
+.ops th {
+  background: var(--pale);
+}
+@media (max-width: 720px) {
+  .flow {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  .flow > svg {
+    transform: rotate(90deg);
+  }
+}
+@media (max-width: 365px) {
+  .tabs {
+    align-items: stretch;
+  }
+  .tabs button:last-child {
+    white-space: normal;
+    max-width: 82px;
+    line-height: 1.15;
+  }
+  .sort {
+    align-self: center;
+    margin-bottom: 6px;
+  }
+  .sort select {
+    width: 22px;
+  }
+  nav button {
+    font-size: 10px;
+  }
+  .account button span {
+    max-width: 70px;
+  }
+  .hero p {
+    max-width: 174px;
+  }
+  .facts {
+    flex-wrap: wrap;
+    row-gap: 6px;
   }
 }

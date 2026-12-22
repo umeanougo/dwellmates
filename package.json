@@ -1,6 +1,6 @@
 {
   "name": "dwellmates",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "engines": {
     "node": ">=24.13"
@@ -13,7 +13,8 @@
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run tests/unit tests/integration",
     "e2e": "playwright test",
-    "format": "prettier --write src tests docs *.md"
+    "format": "prettier --write src tests docs *.md",
+    "test:production": "node scripts/verify-production.cjs"
   },
   "dependencies": {
     "@fontsource-variable/dm-sans": "^5.3.1",

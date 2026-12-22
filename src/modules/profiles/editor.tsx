@@ -49,6 +49,7 @@ export function ProfileEditor({
   const seeking = enabled[0] || enabled[1],
     listing = has("list") && !initial;
   const people = enabled[0] || has("room");
+
   function jump(i: number) {
     tell("");
     goto(i);
@@ -139,7 +140,9 @@ export function ProfileEditor({
                 <Chips<Intent>
                   key={i}
                   name={
-                    i ? "What would you rent?" : "Do you already have a place?"
+                    i
+                      ? "What would you rent? Select one or both."
+                      : "Do you already have a place? Select one or both."
                   }
                   choices={g}
                   values={p.intents.filter((x) => g.some((k) => x === k))}

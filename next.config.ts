@@ -1,6 +1,7 @@
 import type { NextConfig } from "next";
 const config: NextConfig = {
   devIndicators: false,
+  experimental: { authInterrupts: true },
   poweredByHeader: false,
   distDir: process.env.DWELL_BUILD_DIR || ".next",
   async headers() {

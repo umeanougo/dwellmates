@@ -36,3 +36,9 @@ Next.js App Router, strict TypeScript, React, Tailwind, Lucide, Radix Dialog, Zo
 | npm run format    | Format code and documentation                  |
 
 Check [project status](docs/status.md), [testing](docs/testing-strategy.md), [release process](docs/release-process.md), [changelog](CHANGELOG.md) and [security](SECURITY.md). The application version comes from package.json. No Supabase project, RLS, email verification or cloud storage is configured. No real users or production traffic should use this preview. See [deployment requirements](docs/deployment.md).
+
+## Connections and operations
+
+Alex can open Maya’s profile and request a connection. In a separate session, Maya can accept under Matches. Both can then use Messages. The inbox refreshes every four seconds when visible. Blocking immediately revokes server access. Reports stay in the local database. Choose Dev → Profile → Developer dashboard to inspect local event counts and replay pending work. Processing runs after writes and on demand. No dedicated worker runs in the background.
+
+After npm run build, run npm run test:production to verify the demo is disabled. The production server is tested only on loopback.
